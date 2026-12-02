@@ -273,3 +273,53 @@ g.info-territorio text,
     font-size: 11px !important;
     line-height: 1.3 !important;
 }
+/* --- OTTIMIZZAZIONE SPAZIO COLONNA DESTRA --- */
+.side-panel {
+    padding: 8px 10px !important;
+    overflow-y: auto !important;
+}
+.panel-section {
+    flex: 0 1 auto !important;
+    padding: 5px 0 !important;
+}
+#control-area {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+    align-items: stretch !important;
+}
+#control-area h4 {
+    width: 100% !important;
+}
+#control-area button {
+    flex: 1 1 30% !important;
+    width: auto !important;
+    min-height: 36px !important;
+    font-size: 10px !important;
+    padding: 4px 2px !important;
+    margin: 0 !important;
+    line-height: 1.15 !important;
+}
+#dynamic-buttons {
+    width: 100% !important;
+    display: flex !important;
+    gap: 4px !important;
+    margin-top: 4px !important;
+}
+#dynamic-buttons button {
+    flex: 1 1 auto !important;
+    font-size: 12px !important;
+    padding: 6px 4px !important;
+}
+.dice {
+    min-width: 48px !important;
+    min-height: 38px !important;
+    font-size: 20px !important;
+    padding: 2px 6px !important;
+}
+#log-messages {
+    font-size: 13px !important;
+    line-height: 1.3 !important;
+    max-height: 145px !important;
+    overflow-y: auto !important;
+}
