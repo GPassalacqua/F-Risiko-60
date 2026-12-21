@@ -119,6 +119,43 @@ window.liberaPrigionieroPerRiscatto = function(idPrigioniero) {
     if (btnRisc) btnRisc.remove();
 };
 
+// Funzione per spostare volontariamente il proprio Generale verso un altro territorio posseduto
+window.spostaGeneraleManuale = function() {
+    if (typeof giocatoreDiTurno === "undefined") return;
+    if (window.turniCatturaGenerale[giocatoreDiTurno] > 0) {
+        alert("Il tuo Generale è attualmente prigioniero! Attendi il rilascio.");
+        return;
+    }
+
+    var posAttuale = window.posizioneGenerali[giocatoreDiTurno];
+    var mieiTerritori = Object.keys(territori).filter(c => territori[c] && territori[c].proprietario == giocatoreDiTurno && c !== posAttuale);
+
+    if (mieiTerritori.length === 0) {
+        alert("Non hai altri territori in cui spostare il Generale!");
+        return;
+    }
+
+    var scelta = prompt(
+        "Il tuo Generale si trova ora a: " + (posAttuale || "Nessuno") +
+        "\nScrivi il codice del tuo territorio in cui trasferirlo:\n(" + mieiTerritori.join(", ") + ")"
+    );
+    if (!scelta || !scelta.trim()) return;
+
+    var dest = scelta.trim().toUpperCase();
+    if (!territori[dest] || territori[dest].proprietario != giocatoreDiTurno) {
+        alert("Codice non valido o territorio non tuo!");
+        return;
+    }
+
+    window.posizioneGenerali[giocatoreDiTurno] = dest;
+    window.aggiornaGraficaGenerali();
+
+    var logBox = document.getElementById("log-messages");
+    if (logBox && proprietari[giocatoreDiTurno]) {
+        logBox.innerHTML = `<b style="color:#FFD700;">&#9876; SPOSTAMENTO GENERALE:</b> ${proprietari[giocatoreDiTurno].nick} trasferisce il Generale a <b>${dest}</b>!<br>` + logBox.innerHTML;
+    }
+};
+
 // =========================================================================
 // AGGANCIO AUTOMATICO A DADI, CONQUISTE, TURNI E LOGISTICA
 // =========================================================================
@@ -242,6 +279,28 @@ window.addEventListener("load", function() {
                 btnRisc.onclick = function() { window.liberaPrigionieroPerRiscatto(prigioniero); };
             } else if (btnRisc) {
                 btnRisc.remove();
+            }
+        }
+        // Pulsante sempre visibile per spostare il proprio Generale durante il turno umano
+        if (controlArea) {
+            var btnSpostaGen = document.getElementById("btn-sposta-generale");
+            var isBotGen = (typeof window.isGiocatoreBot === "function") && window.isGiocatoreBot(giocatoreDiTurno);
+            var gameAreaVis = document.getElementById("game-area");
+            var inGioco = gameAreaVis && !gameAreaVis.classList.contains("hidden");
+
+            if (inGioco && !isBotGen && (!window.turniCatturaGenerale[giocatoreDiTurno] || window.turniCatturaGenerale[giocatoreDiTurno] === 0)) {
+                if (!btnSpostaGen) {
+                    btnSpostaGen = document.createElement("button");
+                    btnSpostaGen.id = "btn-sposta-generale";
+                    btnSpostaGen.className = "btn-azione";
+                    btnSpostaGen.style.cssText = "background-color:#422006; color:#FFD700; border:1px solid #FFD700; font-size:11px; font-weight:bold; padding:5px; margin-bottom:5px; cursor:pointer;";
+                    controlArea.insertBefore(btnSpostaGen, document.getElementById("dynamic-buttons"));
+                }
+                var doveSta = window.posizioneGenerali[giocatoreDiTurno] || "?";
+                btnSpostaGen.innerHTML = `&#9876; SPOSTA GEN. (${doveSta})`;
+                btnSpostaGen.onclick = window.spostaGeneraleManuale;
+            } else if (btnSpostaGen) {
+                btnSpostaGen.remove();
             }
         }
     }, 650);

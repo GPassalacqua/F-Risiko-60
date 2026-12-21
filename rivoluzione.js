@@ -33,7 +33,7 @@ window.controllaEScattaRivoluzione = function(callbackFineEvento) {
         const listaScelta = (affamatiEleggibili.length > 0 && Math.random() < 0.85) ? affamatiEleggibili : eleggibili;
         if (listaScelta.length === 0) { callbackFineEvento(); return; }
 
-        const focolaio = listaScelta[Math.floor(Math.random() * listaScelta.length)];
+        const focolaio = listaScelta.at(Math.floor(Math.random() * listaScelta.length));
         const vecchioId = territori[focolaio].proprietario;
         const nomeVecchio = proprietari[vecchioId].nick;
 
@@ -61,7 +61,7 @@ window.controllaEScattaRivoluzione = function(callbackFineEvento) {
         return;
     }
 
-    // EVENTO 2 (0.15 - 0.25): L'APPELLO DI EUNO (max 3 territori casuali, +1 armata, tetto max 5)
+    // EVENTO 2 (0.15 - 0.25): L'APPELLO DI EUNO
     if (tiro <= 0.25) {
         const neutrali = Object.keys(territori).filter(c => territori[c] && territori[c].proprietario === 0 && territori[c].armate < 5);
 
@@ -87,12 +87,12 @@ window.controllaEScattaRivoluzione = function(callbackFineEvento) {
         }
     }
 
-    // EVENTO 3 (0.25 - 0.35): IL TESORO DI ENNA (+3 armate bonus su un territorio di un giocatore)
+    // EVENTO 3 (0.25 - 0.35): IL TESORO DI ENNA
     if (tiro <= 0.35) {
         const occupati = Object.keys(territori).filter(c => territori[c] && territori[c].proprietario >= 1 && territori[c].proprietario <= 6);
 
         if (occupati.length > 0) {
-            const scelto = occupati[Math.floor(Math.random() * occupati.length)];
+            const scelto = occupati.at(Math.floor(Math.random() * occupati.length));
             const idProp = territori[scelto].proprietario;
             const nomeProp = proprietari[idProp].nick;
 
@@ -103,7 +103,7 @@ window.controllaEScattaRivoluzione = function(callbackFineEvento) {
                 window.lanciaFuochiTerritorio(scelto, ["#33FF33", "#FFFF33", "#00FFFF"]);
             }
             if (areaLog) {
-                areaLog.innerHTML = `<b style="color:#33FF33; font-size:15px;">&#9813; IL TESORO DI ENNA! &#9813;</b><br><br>` +
+                areaLog.innerHTML = `<b style="color:#33FF33; font-size:15px;">&#9819; IL TESORO DI ENNA! &#9819;</b><br><br>` +
                                     `Il territorio <b>${scelto}</b> (${nomeProp}) ottiene <b>+3 armate</b> gratuite!`;
             }
             setTimeout(callbackFineEvento, 3000);
@@ -120,13 +120,13 @@ window.controllaEScattaRivoluzione = function(callbackFineEvento) {
 
     const grandiImperi = Object.keys(conteggioImp).filter(id => conteggioImp[id] > 12);
     if (grandiImperi.length > 0) {
-        const idColpito = parseInt(grandiImperi[Math.floor(Math.random() * grandiImperi.length)], 10);
+        const idColpito = parseInt(grandiImperi.at(Math.floor(Math.random() * grandiImperi.length)), 10);
         const nomeColpito = proprietari[idColpito].nick;
 
         const candidati = Object.keys(territori).filter(c => territori[c].proprietario === idColpito && territori[c].armate >= 3);
         if (candidati.length > 0) {
             candidati.sort((a, b) => territori[b].armate - territori[a].armate);
-            const bersaglio = candidati;
+            const bersaglio = candidati.at(0);
 
             territori[bersaglio].armate -= 2;
             territori[bersaglio].isSazio = false;
@@ -147,3 +147,4 @@ window.controllaEScattaRivoluzione = function(callbackFineEvento) {
 
     callbackFineEvento();
 };
+

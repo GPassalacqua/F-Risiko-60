@@ -96,14 +96,17 @@ window.giocaTrisGiocatore = function(idG, chiudiModale) {
     tris.indici.sort((a, b) => b - a).forEach(idx => mano.splice(idx, 1));
 
     let totaleBonus = tris.bonus + bonusTerritori;
-    if (typeof rinforziDaPiazzare !== "undefined") {
+    if (typeof rinforziDisponibiliTurno !== "undefined") {
+        rinforziDisponibiliTurno += totaleBonus;
+        if (typeof window.aggiornaPulsantiAreaComandi === "function") window.aggiornaPulsantiAreaComandi();
+    } else if (typeof rinforziDaPiazzare !== "undefined") {
         rinforziDaPiazzare += totaleBonus;
         if (typeof aggiornaInterfacciaRinforzi === "function") aggiornaInterfacciaRinforzi();
     }
 
     let logBox = document.getElementById("log-messages");
     if (logBox && typeof proprietari !== "undefined") {
-        logBox.innerHTML = `<b style="color:#33FF33;">&#9733; TRIS GIOCATO da ${proprietari[idG].nick}!</b> (${tris.nome}) &rarr; <b>+${totaleBonus} Armate!</b><br>` + logBox.innerHTML;
+        logBox.innerHTML = `<b style="color:#33FF33;">&#9733; TRIS GIOCATO da ${proprietari[idG].nick}!</b> (${tris.nome}) &rarr; <b>+${totaleBonus} Armate!</b> (Ora hai <b>${rinforziDisponibiliTurno}</b> armate da piazzare)<br>` + logBox.innerHTML;
     }
 
     if (chiudiModale) {
@@ -119,7 +122,8 @@ window.mostraFinestraCarte = function() {
     let mano = window.maniGiocatori[giocatoreDiTurno] || [];
     let g = proprietari[giocatoreDiTurno];
     let tris = window.trovaMigliorTris(mano);
-    let puoGiocare = (typeof faseAttuale !== "undefined" && faseAttuale === "RINFORZI" && tris !== null);
+    let inFaseRinforzi = (window.sottoFaseAttuale === "fase_rinforzi") || (typeof faseAttuale !== "undefined" && faseAttuale === "RINFORZI");
+    let puoGiocare = (inFaseRinforzi && tris !== null);
 
     let elencoHTML = mano.length === 0
         ? "<p style='color:#AAA;'>Non hai ancora carte. Conquista almeno un territorio nel tuo turno per pescarne una!</p>"

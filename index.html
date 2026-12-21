@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Risiko -->
 <html lang="it">
 <head>
     <meta charset="UTF-8">
@@ -586,6 +587,20 @@
 </g>
                         </g>
                     </svg>
+
+            <div id="barra-inferiore-mappa">
+              <div id="barra-social-frisiko" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <button type="button" id="btn-torna-hub" style="background:#0f766e; color:#fff; padding:6px 10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold;" data-ui>Sala Giochi</button>
+                <button type="button" id="btn-nuova-stanza-frisiko" style="background:#475569; color:#fff; padding:6px 10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold;" data-ui>+ Alleanza</button>
+                <button type="button" id="btn-apri-amici-gioco" style="background:#0284c7; color:#fff; padding:6px 10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold;" data-ui>Amici</button>
+                <button type="button" id="btn-aggiungi-amico-manuale" style="background:#16a34a; color:#fff; padding:6px 10px; border-radius:6px; border:none; cursor:pointer; font-weight:bold;" data-ui>+ Amico</button>
+                <button type="button" id="btn-apri-chat-gioco" class="btn-apri-chat-gioco" style="position:static;">
+                  <span>Chat</span>
+                  <span id="badge-nuovi-msg" class="badge-nuovi-msg">0</span>
+                </button>
+              </div>
+              <div id="slot-donazioni-frisiko" style="display:flex; gap:6px; align-items:center;"></div>
+            </div>
             </div>
 
         <!-- 20% Destra: Pannello Laterale Dinamico -->
@@ -655,19 +670,15 @@
         </div>
     </div>
     
-
-
     <!-- Moduli Core Puliti e Bilanciati -->
     <script src="config.js"></script>
     <script src="setup_partita.js"></script>
     <script src="fase_rinforzi.js"></script>
-    <script src="fase_attacco.js"></script>
-    <script src="fase_manovra.js"></script>
-    <script src="combattimento.js"></script>
+    <script src="fasi_gioco.js"></script>
     <script src="gestione_turni.js"></script>
-    <script src="vittoria.js"></script>
     <script src="interfaccia.js"></script>
     <script src="nick.js"></script>
+    <script src="game.js"></script>
 
     <!-- Animazioni e Intelligenza Artificiale Bot -->
     <script src="animazioni.js"></script>
@@ -686,9 +697,63 @@
     <script src="spionaggio_diplomazia.js"></script>
     <script src="meteo.js"></script>
 
-    <!-- Chat Multilingue + Medici Senza Frontiere -->
+    <!-- Socket.IO + Chat Multilingue Centralizzata + Amici + Sala Giochi -->
+    <script src="/socket.io/socket.io.js"></script>
     <script src="donazioni.js"></script>
-    <script src="chat_widget.js"></script>
 
+    <div id="pannello-amici-flottante" style="display:none; position:fixed; bottom:52px; left:10px; width:320px; max-width:92vw; max-height:360px; background:#f8fafc; color:#0f172a; border:2px solid #0284c7; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.45); z-index:9998; flex-direction:column; padding:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:6px; margin-bottom:8px;">
+        <strong data-ui>I tuoi Amici</strong>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="btn-aggiungi-amico-pannello" style="background:#16a34a; color:#fff; border:none; border-radius:5px; padding:3px 8px; cursor:pointer;" data-ui>+ Aggiungi</button>
+          <button type="button" id="btn-chiudi-amici-gioco" style="background:#dc2626; color:#fff; border:none; border-radius:5px; padding:3px 8px; cursor:pointer;">X</button>
+        </div>
+      </div>
+      <div id="box-lista-amici" style="flex:1; overflow-y:auto; display:flex; flex-wrap:wrap; align-content:flex-start; gap:4px; min-height:140px;"></div>
+    </div>
+
+    <div id="pannello-chat-flottante" class="pannello-chat-flottante">
+      <div class="header-chat-flottante">
+        <strong data-ui>Chat Multilingua</strong>
+        <select id="stanza" style="max-width:120px;"></select>
+        <select id="miaLingua" style="max-width:95px;"></select>
+        <button type="button" id="btn-chiudi-chat-gioco" style="background:#dc2626; padding:2px 8px;">X</button>
+      </div>
+      <div id="chatBox"></div>
+      <div id="barraEmoji" style="margin-bottom:4px;"></div>
+      <div style="display:flex; gap:4px;">
+        <input type="text" id="msgInput" maxlength="250" placeholder="Scrivi in chat o alleanza...">
+        <button type="button" id="btnInvia" data-ui>Invia</button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const isLoc = (location.hostname === "localhost" || location.hostname === "127.0.0.1");
+        const BASE_LIB = isLoc ? "/altervista/lib_chat/" : ("https://" + "gpass.altervista" + ".org/lib_chat/");
+        const linkCss = document.createElement("link");
+        linkCss.rel = "stylesheet";
+        linkCss.href = BASE_LIB + "chat-drawer.css";
+        document.head.appendChild(linkCss);
+
+        const elencoJs = new Array(
+          "lingue.js", "traduttore.js", "ui-traduttore.js", "emoji.js", "avatar.js",
+          "chat_identita.js", "chat_amici.js", "chat_avvio.js", "chat_modale.js",
+          "chat_core.js", "chat_messaggi.js", "gioco-traduttore.js", "chat_ui.js",
+          "chat-drawer.js"
+        );
+
+        function caricaProssimo(idx) {
+          if (idx >= elencoJs.length) return;
+          const s = document.createElement("script");
+          s.src = BASE_LIB + elencoJs.at(idx);
+          s.onload = () => caricaProssimo(idx + 1);
+          document.body.appendChild(s);
+        }
+        caricaProssimo(0);
+      })();
+    </script>
+
+    <script src="frisiko_social.js"></script>
 </body>
 </html>
