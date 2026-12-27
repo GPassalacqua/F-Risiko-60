@@ -38,21 +38,28 @@ window.inizializzaFortezzeEPorti = function() {
 // 2. Aggiorna l'aspetto grafico dei cerchietti di Fortezze e Porti
 window.aggiornaGraficaFortezzeEPorti = function() {
     if (typeof territori === "undefined") return;
+    var ns = "http://" + "www.w3.org" + "/2000/svg";
+    var iconaCastello = String.fromCodePoint(0x1F3F0);
+    var iconaBarca = String.fromCodePoint(0x26F5);
 
     Object.keys(territori).forEach(function(cod) {
         var t = territori[cod];
-        var testoArmate = document.getElementById("armate-num-" + cod);
-        var cerchio = testoArmate ? testoArmate.previousElementSibling : null;
+        if (!t.isFortezza && !t.isPorto) return;
 
-        if (cerchio && cerchio.tagName.toLowerCase() === "circle") {
-            if (t.isFortezza) {
-                cerchio.style.setProperty("stroke", "#0066FF", "important");
-                cerchio.style.setProperty("stroke-width", "45px", "important");
-            } else if (t.isPorto) {
-                cerchio.style.setProperty("stroke", "#00AA88", "important");
-                cerchio.style.setProperty("stroke-width", "40px", "important");
-                cerchio.style.setProperty("stroke-dasharray", "80,40", "important");
-            }
+        var gInfo = document.querySelector('[data-target="' + cod + '"]');
+        if (!gInfo) return;
+
+        var idIcona = "icona-fp-" + cod;
+        if (!document.getElementById(idIcona)) {
+            var txt = document.createElementNS(ns, "text");
+            txt.id = idIcona;
+            txt.setAttribute("x", "0");
+            txt.setAttribute("y", "-290");
+            txt.setAttribute("text-anchor", "middle");
+            txt.setAttribute("font-size", "380");
+            txt.setAttribute("pointer-events", "none");
+            txt.textContent = t.isFortezza ? iconaCastello : iconaBarca;
+            gInfo.appendChild(txt);
         }
     });
 };

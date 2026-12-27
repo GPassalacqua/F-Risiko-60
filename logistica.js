@@ -32,16 +32,36 @@ window.ottieniCapitaleGiocatore = function(giocatore) {
     var listaMiei = Object.keys(territori).filter(c => territori[c].proprietario === giocatore);
     if (listaMiei.length === 0) return null;
 
-    // Controlla se ha già una capitale valida
     var cap = listaMiei.find(c => territori[c].isCapitale);
     if (cap) return cap;
 
-    // Se l'ha persa, elegge capitale il suo territorio con più armate (e azzera metà scorte)
     listaMiei.sort((a, b) => territori[b].armate - territori[a].armate);
     var nuovaCap = listaMiei[0];
     territori[nuovaCap].isCapitale = true;
     window.scorteCapitale[giocatore] = Math.floor((window.scorteCapitale[giocatore] || 0) / 2);
     return nuovaCap;
+};
+
+// 2b. SPOSTA MANUALMENTE LA CAPITALE SU UN ALTRO PROPRIO TERRITORIO
+window.spostaCapitaleGiocatore = function() {
+    if (typeof giocatoreDiTurno === "undefined" || !giocatoreDiTurno) return;
+    if (typeof window.isGiocatoreBot === "function" && window.isGiocatoreBot(giocatoreDiTurno)) return;
+
+    var miei = Object.keys(territori).filter(c => territori[c].proprietario === giocatoreDiTurno);
+    if (miei.length < 2) return alert("Devi possedere almeno 2 territori per spostare la Capitale.");
+
+    var elenco = miei.map(c => c + " (" + (territori[c].nome || c) + ")").join(", ");
+    var scelta = prompt("Inserisci il codice del tuo territorio dove spostare la Capitale:\n" + elenco);
+    if (!scelta) return;
+
+    var codNuovo = scelta.trim().toUpperCase();
+    if (!territori[codNuovo] || territori[codNuovo].proprietario !== giocatoreDiTurno) {
+        return alert("Codice territorio non valido o non tuo!");
+    }
+
+    miei.forEach(c => { territori[c].isCapitale = false; });
+    territori[codNuovo].isCapitale = true;
+    window.aggiornaRifornimentiTurno(giocatoreDiTurno);
 };
 
 // 3. CONTROLLA SE UN TERRITORIO È COLLEGATO ALLA CAPITALE (BFS sui confini)
@@ -324,7 +344,12 @@ setInterval(function() {
         ? `<span style="color:#ff6666;"><b>[!] ${affamati} affamati</b></span>`
         : `<span style="color:#88ff88;"><b>[OK] Sazio</b></span>`;
 
+    var isUmano = !(typeof window.isGiocatoreBot === "function" && window.isGiocatoreBot(giocatoreDiTurno));
+    var btnSpostaCap = isUmano
+        ? ` <button type="button" onclick="window.spostaCapitaleGiocatore()" style="background:#b45309; color:#fff; border:none; border-radius:4px; padding:1px 5px; font-size:0.85em; cursor:pointer;">Sposta</button>`
+        : "";
+
     boxScorte.innerHTML =
-        `&#9813; <b>Cap:</b> <span style="color:#FFD700;">${cap}</span> | &#9752; <b>Cibo:</b> ${scorte}/40<br>` +
+        `<b>Cap:</b> <span style="color:#FFD700;">${cap}</span>${btnSpostaCap} | <b>Cibo:</b> ${scorte}/40<br>` +
         statoCibo + rigaGenerale + rigaMeteo;
 }, 600);

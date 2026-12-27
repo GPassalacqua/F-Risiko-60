@@ -83,12 +83,72 @@
     if (btnAdd1) btnAdd1.addEventListener("click", chiediEAggiungiAmico);
     if (btnAdd2) btnAdd2.addEventListener("click", chiediEAggiungiAmico);
   }
+    function impostaSlotGiocatoreRisiko(slotScelto, nickGiocatore) {
+    const slot = Math.min(6, Math.max(1, parseInt(slotScelto, 10) || 1));
+    for (let i = 1; i <= 6; i++) {
+      const box = document.getElementById("box" + i);
+      if (!box) continue;
+      if (i === slot) {
+        box.value = nickGiocatore;
+      } else {
+        const valAttuale = (box.value || "").trim().toLowerCase();
+        if (!valAttuale || valAttuale === nickGiocatore.toLowerCase() || valAttuale.startsWith("robb")) {
+          box.value = "Robby " + i;
+        }
+      }
+    }
+    const sel = document.getElementById("sel-posizione-risiko");
+    if (sel) sel.value = String(slot);
+  }
+
+  function creaControlloPosizioneRisiko(nickGiocatore, slotIniziale) {
+    const btnConferma = document.getElementById("btn-conferma-nick");
+    if (!btnConferma || document.getElementById("box-scelta-posizione-risiko")) return;
+
+    const barra = document.createElement("div");
+    barra.id = "box-scelta-posizione-risiko";
+    barra.style.cssText = "display:flex; gap:6px; align-items:center; justify-content:center; margin:6px 0; flex-wrap:wrap;";
+
+    const label = document.createElement("span");
+    label.textContent = "Tuo turno:";
+    label.style.cssText = "font-size:12px; font-weight:bold; color:#fef08a;";
+
+    const sel = document.createElement("select");
+    sel.id = "sel-posizione-risiko";
+    sel.style.cssText = "padding:4px 6px; border-radius:4px; font-weight:bold; background:#1e293b; color:#fff; border:1px solid #60a5fa;";
+    for (let i = 1; i <= 6; i++) {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = "Giocatore " + i;
+      sel.appendChild(opt);
+    }
+    sel.value = String(slotIniziale);
+    sel.addEventListener("change", () => {
+      impostaSlotGiocatoreRisiko(sel.value, nickGiocatore);
+    });
+
+    const btnRand = document.createElement("button");
+    btnRand.type = "button";
+    btnRand.textContent = "Casuale";
+    btnRand.style.cssText = "padding:4px 8px; border-radius:4px; border:none; background:#0284c7; color:#fff; font-weight:bold; cursor:pointer; font-size:12px;";
+    btnRand.addEventListener("click", () => {
+      const casuale = Math.floor(Math.random() * 6) + 1;
+      impostaSlotGiocatoreRisiko(casuale, nickGiocatore);
+    });
+
+    barra.appendChild(label);
+    barra.appendChild(sel);
+    barra.appendChild(btnRand);
+    btnConferma.parentNode.insertBefore(barra, btnConferma);
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
-    const nickUrl = (params.get("nick") || "").trim();
-    const box1 = document.getElementById("box1");
-    if (nickUrl && box1 && !box1.value) {
-      box1.value = nickUrl;
+    const nickUrl = (params.get("nick") || localStorage.getItem("hub_nick") || "").trim();
+    if (nickUrl) {
+      const slotCasuale = Math.floor(Math.random() * 6) + 1;
+      impostaSlotGiocatoreRisiko(slotCasuale, nickUrl);
+      creaControlloPosizioneRisiko(nickUrl, slotCasuale);
     }
 
     const btnHub = document.getElementById("btn-torna-hub");
